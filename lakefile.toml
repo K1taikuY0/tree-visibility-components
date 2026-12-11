@@ -1,0 +1,6 @@
+name = "TreeLayerCounting"
+version = "1.0.0"
+defaultTargets = ["TreeLayerCounting"]
+
+[[lean_lib]]
+name = "TreeLayerCounting"

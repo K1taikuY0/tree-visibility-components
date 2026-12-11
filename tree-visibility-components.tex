@@ -1,0 +1,171 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=26mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks,linkcolor=blue!45!black,urlcolor=blue!45!black,citecolor=blue!45!black]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newcommand{\degs}[2]{\deg_{#1}(#2)}
+\hypersetup{pdftitle={Counting mutual-visibility token-sliding components of trees}}
+
+\begin{document}
+\begin{center}
+{\LARGE Counting mutual-visibility token-sliding\\[2pt]
+components of trees\par}
+\medskip
+11 December 2026
+\end{center}
+
+\begin{abstract}
+Fres\'an-Figueroa, Goldfeder and Lozano-Pi\~na asked for closed
+formulas for the connected component counts in the mutual-visibility
+token-sliding layers of trees. For layers with at least three
+tokens, we identify one canonical subtree per component. This gives
+a coefficient formula over connected subtrees and a dynamic program
+that computes each requested coefficient in $O(nk^2)$ arithmetic
+operations for an $n$-vertex tree and a $k$-token layer.
+\end{abstract}
+
+\section{The representative of a component}
+
+In a tree $T$, a vertex set $S$ is a mutual-visibility set when the
+unique path between any two vertices of $S$ has no internal vertex
+in $S$. In the $k$-token layer, vertices are mutual-visibility
+$k$-sets and a step slides one token along an edge to an unoccupied
+vertex, preserving mutual visibility. Let $c_k(T)$ be the number
+of connected components in that layer.
+
+For $k\ge3$, write $H_T(S)$ for the minimal subtree spanning $S$.
+Its leaf set is $S$: a selected internal vertex would separate two
+other selected vertices, and minimality excludes unselected leaves.
+Let $B$ be the vertices of degree at least three in $H_T(S)$, and
+let $K$ be the minimal subtree spanning $B$. The component-product
+theorem of Fres\'an-Figueroa et al. \cite[Theorem~5.5]{fgl}
+identifies the component with one independent token position
+in each occupied component of $T-B$.
+Each occupied component $D$ has one neighbor $b\in B$ and one edge
+to $b$. Let $r(D)$ be its endpoint in $D$.
+
+\begin{theorem}\label{thm:normal}
+For $k\ge3$, the components of the $k$-token layer are in bijection
+with the connected subtrees $J\subseteq T$ having $k$ leaves in which
+every leaf is adjacent in $J$ to a vertex of degree at least three.
+\end{theorem}
+
+\begin{proof}
+Use the component-product theorem to move each token to the vertex
+$r(D)$ of its occupied component $D$. The occupied components and
+the branch set $B$ are constant on a slide component: the branch
+barrier preserves the occupation counts, and the product theorem
+preserves the branch set \cite[Lemmas~5.3--5.4]{fgl}.
+Thus the resulting configuration is canonical. Its spanning subtree
+consists of $K$ and the single edges $br(D)$. Each token occupies a
+leaf adjacent to a branch vertex.
+
+Conversely, let $J$ satisfy the condition and put $S=L(J)$. Then
+$J=H_T(S)$, because every edge of a tree with at least two leaves
+separates two leaves. At each leaf $s$ of $J$, its neighbor $b$
+has degree at least three in $J$, so $s=r(D)$ for the corresponding
+occupied component $D$ of $T-B$. Therefore the component of $S$
+has $S$ as its canonical configuration. The spanning subtree of a
+canonical configuration is unique, which proves the bijection.
+\end{proof}
+
+\section{A coefficient formula}
+
+Let $K$ range over all nonempty connected subtrees of $T$,
+including single vertices. Set $d_K(v)=\degs{T}{v}-\degs{K}{v}$
+for $v\in K$, and define
+\[
+ m_K(v)=
+ \begin{cases}
+ 3 & |V(K)|=1,\\
+ 2 & |V(K)|>1\text{ and }\degs{K}{v}=1,\\
+ 0 & \text{otherwise}.
+ \end{cases}
+\]
+For every $k\ge3$,
+\begin{equation}\label{eq:sum}
+ c_k(T)=[z^k]\sum_{K\subseteq T\ \mathrm{connected},\ K\ne\varnothing}
+     \prod_{v\in V(K)}
+      \left(\sum_{j=m_K(v)}^{d_K(v)}\binom{d_K(v)}{j}z^j\right).
+\end{equation}
+An empty inner sum is zero.
+
+To see this, recover $K$ from a subtree $J$ in Theorem~\ref{thm:normal}
+by spanning its branch vertices. Every vertex of $J-K$ is a leaf
+attached directly to $K$. For a fixed $K$, choose $j$ edges out of
+$K$ at each vertex $v$. The external endpoints are distinct: a
+shared endpoint would create a cycle in $T$. If $K$ is a single
+vertex, at least three chosen edges are needed. Otherwise each
+leaf of $K$ needs at least two chosen edges, making it a branch
+vertex of $J$. A nonleaf of $K$ needs no minimum: if it has any
+attached leaf it already has degree at least three in $J$.
+All leaves of $K$ become branch vertices, so the branch vertices
+of $J$ span exactly $K$. Thus the choices in \eqref{eq:sum} count
+each eligible subtree once.
+
+The small layers have one component if they exist.
+For $k=0$ there is just the empty set. For $k=1$ the layer is $T$.
+For $k=2$, fix a leaf $\ell$ of $T$ with neighbor $u$. Move the token
+closest to $\ell$ along its path to $\ell$, then move the other
+to $u$ in $T-\ell$. These moves work since every two-set is
+mutually visible. For example, if $T$ is a star with $r$ leaves,
+then $c_k(T)=\binom{r}{k}$ for $k\ge3$.
+
+\section{A bottom-up recurrence}
+
+Root the host tree. A connected subtree has a unique topmost vertex.
+For a selected vertex $v$ whose parent edge is included, let
+$L_v,D_v,B_v$ count its rooted portions according to whether its full
+degree, including that edge, is one, two, or at least three. The
+weight of a portion is $z$ raised to its number of leaves. The
+constraint on the edge to $v$'s parent is checked when processing
+the parent. If $C(v)$ denotes the children of $v$, let
+$A_u=L_u+D_u+B_u$ and $N_u=D_u+B_u$. Then
+\begin{align*}
+ L_v&=z, & D_v&=\sum_{u\in C(v)}N_u,
+ & B_v&=\sum_{I\subseteq C(v),\ |I|\ge2}\prod_{u\in I}A_u.
+\end{align*}
+If $v$ is the topmost vertex, its contribution is
+\[
+ z\sum_{u\in C(v)}B_u
+ +\sum_{I\subseteq C(v),\ |I|=2}\prod_{u\in I}N_u
+ +\sum_{I\subseteq C(v),\ |I|\ge3}\prod_{u\in I}A_u.
+\]
+A topmost vertex with one child is a leaf, so that child must
+branch. With two children, the topmost vertex has degree two and
+neither child may be a leaf. With at least three children it
+accepts any valid child portion. These cases count each subtree
+of Theorem~\ref{thm:normal} once, at its topmost vertex. The same
+degree check gives the three recurrences with a parent edge.
+
+When multiplying the child contributions, keep four running
+polynomials for choosing zero, one, two, or at least three child
+portions. A child is either skipped or included by multiplying
+by its contribution and increasing the count bucket by one,
+capped at three. Truncating the polynomials at degree $k$ takes
+$O(k^2)$ arithmetic operations per child edge and uses $O(nk)$
+coefficient storage. The count for layer $k$ is the coefficient
+of $z^k$ in the sum of all topmost contributions.
+
+\paragraph{Reproducibility.}
+The Lean code checks the rooted counting recurrence and the
+canonical counting argument conditional on the published
+component-product theorem. The Python verifier independently
+enumerates mutual-visibility sets using their actual tree paths and
+connects those related by slides, then compares every layer count
+against the dynamic program. The source and formalization were
+developed with OpenAI Codex.
+
+\begin{thebibliography}{9}
+\bibitem{fgl}
+J. A.\ Fres\'an-Figueroa, I. A.\ Goldfeder, and A.\ Lozano-Pi\~na.
+\newblock Reconfiguration graphs of mutual-visibility sets.
+\newblock arXiv:2610.24324v1, 2026.
+\newblock \url{https://arxiv.org/abs/2610.24324v1}.
+\end{thebibliography}
+
+\end{document}
